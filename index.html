@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Forteresse de Luxembourg – Chroniques Fortifiées</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-container">
+
+        <section id="home-screen" class="screen active">
+            <div class="video-background"></div>
+            <div class="overlay"></div>
+            <header class="home-header">
+                <h1>Forteresse de Luxembourg</h1>
+                <h2>Chroniques Fortifiées</h2>
+                
+                <div class="menu-buttons">
+                    <button id="play-btn" class="btn-3d">Jouer</button>
+                    <button id="rules-btn" class="btn-3d btn-secondary-menu">Règles du jeu</button>
+                </div>
+
+                <nav class="home-nav">
+                    <a href="https://www.visitluxembourg.com/fr/tour/circuit-vauban" target="_blank">À Propos</a>
+                </nav>
+            </header>
+        </section>
+
+        <section id="game-screen" class="screen">
+            <div id="hud">
+                <div id="score-display">Score: <strong>0</strong></div>
+                <div id="trophy-display">
+                    <img src="img/trophy-custom.png" alt="Trophée">
+                    <span id="trophy-count">0</span>
+                </div>
+                <div id="event-counter"><strong>1 / 6</strong></div>
+                <div class="hud-buttons">
+                    <button id="back-to-menu-btn" class="btn-icon">Retour Menu</button> 
+                </div>
+            </div>
+
+            <div id="game-area">
+                
+                <div id="event-card">
+                    <div id="event-image"></div>
+                    <h3 id="event-title">Titre de l'événement</h3>
+                    <p id="event-description">Description de l'événement...</p>
+                </div>
+
+                <div id="interaction-panel">
+                    
+                    <div id="estimation-phase" class="phase active">
+                        <h4>Estimez vos connaissances</h4>
+                        <p>Choisissez un niveau (1-10) à tenter.</p>
+                        <div class="slider-container">
+                            <span class="slider-label">1</span>
+                            <input type="range" id="difficulty-slider" min="1" max="10" value="1">
+                            <span class="slider-label">10</span>
+                        </div>
+                        <div id="difficulty-value">Niveau <strong>1</strong></div>
+                        <div id="completion-tracker">Niveaux réussis: 0 / 5</div>
+                        <div class="button-group">
+                            <button id="submit-difficulty-btn" class="btn">Tenter ce niveau</button>
+                            <button id="place-on-timeline-btn" class="btn btn-secondary hidden">Placer sur la frise</button>
+                        </div>
+                    </div>
+                    
+                    <div id="question-phase" class="phase">
+                        <h4 id="question-text">Question difficile ?</h4>
+                        <div id="qcm-answers"></div>
+                    </div>
+                    
+                    <div id="feedback-phase" class="phase">
+                        <h3 id="feedback-title">Correct !</h3>
+                        <p id="anecdote-text">Explication...</p>
+                        <button id="feedback-continue-btn" class="btn">Continuer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="timeline-container">
+                <div id="timeline-instructions" class="hidden">
+                    Faites glisser l'événement sur le "trou" lumineux de la frise.
+                </div>
+                <div id="timeline-wrapper">
+                    <div id="timeline">
+                        </div>
+                </div>
+                <div id="draggable-event" draggable="true" class="hidden">
+                    <span id="draggable-event-title"></span>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="end-screen" class="screen">
+            <div class="overlay-light"></div>
+            <div class="end-content">
+                <h2>Exploration terminée !</h2>
+                <img id="medal-img" alt="Médaille"> <h3>Votre score final : <span id="final-score">0</span></h3>
+                <p>Vous avez reconstitué les chroniques de la Forteresse de Luxembourg.</p>
+                <div class="end-buttons">
+                    <button id="replay-btn" class="btn">Rejouer</button>
+                    <a href="https://www.visitluxembourg.com/fr/tour/circuit-vauban" target="_blank" class="btn btn-secondary">Découvrir le Fort</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <audio id="bg-music" loop preload="auto" src="assets/musique-fond.mp4"></audio>
+    <audio id="pop-sound" preload="auto" src="assets/son-pop.mp3"></audio>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

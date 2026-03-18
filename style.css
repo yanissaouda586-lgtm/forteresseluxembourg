@@ -1,0 +1,869 @@
+/* --- VARIABLES GLOBALES ET RESET --- */
+:root {
+    --dark-bg: #2E2E2E;
+    --parchment: #F4E9D8;
+    --gold: #C9B79C;
+    --gold-darker: #9E8A70;
+    --light-text: #EAEAEA;
+    --dark-text: #3a3a3a;
+    --correct-green: #28a745;
+    --incorrect-red: #dc3545;
+    --white: #FFFFFF; /* Pour les dates */
+
+    --font-title: 'Cinzel', serif;
+    --font-body: 'Lora', serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Fix 100VH Mobile */
+body {
+    font-family: var(--font-body);
+    background-color: var(--dark-bg);
+    color: var(--light-text);
+    overflow: hidden;
+    /* Utilise la variable JS --vh (calculée) ou 100vh par défaut */
+    height: calc(var(--vh, 1vh) * 100);
+    width: 100vw;
+}
+
+#game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- GESTION DES ÉCRANS --- */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease-in-out, visibility 0.8s;
+    display: flex; 
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.screen.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Classe utilitaire pour basculer les vues */
+.hidden {
+    display: none !important;
+}
+
+/* --- ÉCRAN D'ACCUEIL --- */
+#home-screen {
+    text-align: center;
+    color: white;
+}
+
+.video-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('https://source.unsplash.com/1920x1080/?fort,drone,moody') no-repeat center center/cover;
+    animation: kenburns 40s ease-in-out infinite;
+    z-index: 1;
+}
+
+@keyframes kenburns {
+    0% { transform: scale(1.1) translateX(0%); }
+    50% { transform: scale(1.2) translateX(-5%); }
+    100% { transform: scale(1.1) translateX(0%); }
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 2;
+}
+
+.home-header {
+    position: relative;
+    z-index: 3;
+    animation: fadeIn 2s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.home-header h1 {
+    font-family: var(--font-title);
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+    letter-spacing: 2px;
+}
+
+.home-header h2 {
+    font-family: var(--font-body);
+    font-size: 2rem;
+    font-style: italic;
+    color: var(--parchment);
+    margin-top: -10px;
+    margin-bottom: 40px;
+    font-weight: 400;
+}
+
+/* Bouton 3D "Jouer" */
+.btn-3d {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    font-weight: 600;
+    padding: 20px 40px;
+    color: var(--dark-bg);
+    background-color: var(--gold);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 0 var(--gold-darker), 0 8px 15px rgba(0,0,0,0.4);
+    transition: all 0.1s ease-out;
+}
+
+.btn-3d:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 var(--gold-darker), 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.btn-3d:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--gold-darker), 0 4px 5px rgba(0,0,0,0.5);
+}
+
+.home-nav {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+}
+
+.home-nav a {
+    color: var(--parchment);
+    text-decoration: none;
+    font-size: 1rem;
+    position: relative;
+    padding-bottom: 5px;
+}
+.home-nav a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--gold);
+    transition: width 0.3s ease-out;
+}
+.home-nav a:hover::after {
+    width: 100%;
+}
+
+/* Bouton Reset (supprimé) */
+.btn-reset {
+    display: none !important;
+}
+
+
+/* --- ÉCRAN DE JEU --- */
+/* Structure Flex stable (Haut, Milieu, Bas) */
+#game-screen {
+    background: var(--dark-bg) url('https://source.unsplash.com/1920x1080/?dark,stone,texture') repeat;
+    justify-content: flex-start;
+    align-items: center; 
+    height: 100%; /* Prend 100% du <body> corrigé */
+    padding: 0; 
+    overflow: hidden; 
+    display: flex;
+    flex-direction: column;
+}
+
+/* HUD (Score, Compteur) */
+#hud {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 2px solid var(--gold);
+    font-family: var(--font-title);
+    font-size: 1.2rem;
+    flex-shrink: 0; /* Ne rétrécit pas */
+}
+
+#hud strong {
+    color: var(--gold);
+}
+
+/* Style pour les trophées */
+#trophy-display {
+    display: flex; /* Aligne l'image et le nombre côte à côte */
+    align-items: center; /* Centre verticalement */
+    gap: 8px; /* Espace entre l'image et le nombre */
+
+    /* On garde le style du texte pour le nombre */
+    font-size: 1.5rem;
+    color: var(--gold);
+    font-family: var(--font-title);
+}
+
+#trophy-display img {
+    width: 40px;  /* Votre largeur d'icône désirée */
+    height: 40px; /* Votre hauteur d'icône désirée */
+}
+
+.hud-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+#back-to-menu-btn, #ingame-anecdotes-btn {
+    font-family: var(--font-title);
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    background: var(--parchment);
+    color: var(--dark-text);
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+#back-to-menu-btn:hover, #ingame-anecdotes-btn:hover {
+    background: var(--gold);
+    color: var(--dark-bg);
+}
+
+/* Zone de jeu principale (Carte + Interaction) */
+#game-area {
+    width: 100%;
+    max-width: 1400px;
+    flex-grow: 1; /* Prend TOUTE la place restante */
+    min-height: 0; /* Fix magique flexbox */
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr; 
+    gap: 30px;
+}
+
+/* Carte Événement */
+#event-card {
+    background: var(--parchment);
+    color: var(--dark-text);
+    border: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 0.5s ease-out;
+    min-height: 0;
+}
+
+#event-image {
+    width: 100%;
+    height: 250px; 
+    background-color: #ccc; /* Placeholder gris si image absente */
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    margin-bottom: 20px;
+    filter: sepia(0.3);
+    flex-shrink: 0;
+}
+
+#event-title {
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    color: var(--dark-bg);
+    margin-bottom: 10px;
+}
+
+#event-description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    flex-grow: 1;
+    overflow-y: auto; 
+}
+
+/* Panneau d'interaction */
+#interaction-panel {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto; 
+    height: 100%; 
+}
+
+.phase {
+    display: none;
+    flex-direction: column;
+    animation: fadeIn 0.5s;
+}
+.phase.active {
+    display: flex;
+}
+
+#interaction-panel h4 {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+#interaction-panel p {
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+}
+
+/* Slider de difficulté stylisé (TTMC) */
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+.slider-label {
+    font-family: var(--font-title);
+    font-size: 1.2rem;
+    color: var(--parchment);
+}
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex-grow: 1;
+    height: 10px;
+    background: #555;
+    border-radius: 5px;
+    outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--parchment);
+    cursor: pointer;
+    margin-top: -7px;
+    transition: transform 0.2s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--parchment);
+    cursor: pointer;
+}
+
+/* Bouton "Tenter ce niveau" */
+#submit-difficulty-btn {
+    align-self: center;
+}
+/* Affichage du niveau choisi */
+#difficulty-value {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+}
+#difficulty-value strong {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--gold);
+}
+/* Compteur de progression */
+#completion-tracker {
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    color: var(--parchment);
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+#completion-tracker.completed {
+    color: var(--correct-green);
+}
+/* Groupe de boutons */
+.button-group {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* Boutons génériques */
+.btn {
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+    padding: 15px 20px;
+    background: var(--gold);
+    color: var(--dark-bg);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: center; 
+}
+.btn:hover {
+    background: var(--gold-darker);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+}
+.btn.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+.btn.btn-secondary:hover {
+    background: #5a6268;
+}
+
+/* Phase Question (QCM) */
+#qcm-answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.qcm-btn {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 15px;
+    background: var(--parchment);
+    color: var(--dark-text);
+    border: 2px solid var(--gold);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+.qcm-btn:hover {
+    background: #e9dec9;
+    border-color: var(--gold-darker);
+    transform: scale(1.03);
+}
+.qcm-btn.correct {
+    background: var(--correct-green);
+    color: white;
+    border-color: var(--correct-green);
+    animation: pulse 0.5s;
+}
+.qcm-btn.incorrect {
+    background: var(--incorrect-red);
+    color: white;
+    border-color: var(--incorrect-red);
+    animation: shake 0.5s;
+}
+
+/* Phase Feedback */
+#feedback-title {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 20px;
+}
+#feedback-title.correct {
+    color: var(--correct-green);
+}
+#feedback-title.incorrect {
+    color: var(--incorrect-red);
+}
+
+/* --- Frise Chronologique --- */
+/* Positionnée en bas */
+#timeline-container {
+    width: 100%;
+    padding: 10px 0;
+    background: rgba(0,0,0,0.4);
+    border-top: 2px solid var(--gold);
+    text-align: center;
+    flex-shrink: 0; /* Ne rétrécit pas */
+}
+
+#timeline-instructions {
+    font-size: 0.9rem;
+    color: var(--parchment);
+    margin-bottom: 10px;
+    font-style: italic;
+}
+
+/* Dates Frise */
+#timeline-wrapper {
+    width: 100%;
+    overflow-x: auto; 
+    overflow-y: visible; /* ESSENTIEL: Laisse les dates dépasser */
+    padding: 0 40px; /* Espace pour 1860 et 1950 */
+    position: relative; /* Permet au scroll de bien fonctionner */
+}
+
+#timeline {
+    position: relative;
+    width: 4000px; 
+    height: 80px;
+    background: var(--parchment) url('https://source.unsplash.com/800x200/?parchment,paper,texture');
+    border-radius: 5px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5) inset;
+    display: flex;
+    align-items: center;
+    margin-top: 40px; /* ESSENTIEL: Laisse de la place pour les dates au-dessus */
+    margin-bottom: 20px;
+}
+#timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--gold-darker);
+    transform: translateY(-50%);
+}
+
+.year-marker {
+    position: absolute;
+    height: 100%;
+    width: 2px;
+    background: rgba(46, 46, 46, 0.4);
+}
+/* Style marqueurs dates */
+.year-marker::after {
+    content: attr(data-year); 
+    position: absolute;
+    top: -30px; 
+    transform: translateX(-50%);
+    font-family: var(--font-title);
+    color: var(--dark-text) !important; 
+    font-weight: 700 !important;
+    font-size: 1.1rem; 
+    opacity: 1 !important;
+    text-shadow: 0 0 3px rgba(0,0,0,0.5); /* Lisibilité */
+}
+/* Style pour les "5" en blanc */
+.year-marker.half-decade::after {
+    color: var(--white) !important;
+    opacity: 0.8 !important;
+}
+/* Style marqueurs dates (décennies) */
+.year-marker.decade::after {
+    font-size: 1.3rem;
+    font-weight: 700 !important;
+    color: var(--gold-darker) !important; 
+    top: -35px;
+    opacity: 1 !important;
+}
+
+/* Carte glissable */
+#draggable-event {
+    padding: 10px 20px;
+    background: var(--gold);
+    color: var(--dark-bg);
+    font-family: var(--font-title);
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: grab;
+    display: inline-block;
+    margin-top: -10px; 
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+#draggable-event.hidden {
+    display: none;
+}
+#draggable-event:grabbing {
+    cursor: grabbing;
+    transform: scale(1.05);
+}
+
+/* "Trou" pour placer l'événement */
+.timeline-slot {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px; /* Assez large pour être vu */
+    height: 70px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 3px dashed var(--gold);
+    border-radius: 50%;
+    z-index: 5;
+    animation: pulse 2s infinite;
+}
+
+/* Carte placée sur la frise */
+.placed-event {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    background: var(--correct-green);
+    border: 2px solid white;
+    border-radius: 50%;
+    z-index: 10;
+    cursor: pointer;
+    animation: dropIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.placed-event::before {
+    content: attr(data-title);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark-bg);
+    color: var(--parchment);
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+.placed-event:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+/* --- ÉCRAN DE FIN --- */
+#end-screen {
+    background: url('https://source.unsplash.com/1920x1080/?stone,light,texture') no-repeat center center/cover;
+}
+.overlay-light {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(244, 233, 216, 0.8); 
+    z-index: 1;
+}
+.end-content {
+    position: relative;
+    z-index: 2;
+    color: var(--dark-text);
+    text-align: center;
+    background: rgba(255,255,255,0.4);
+    padding: 50px;
+    border-radius: 10px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 1s ease-out;
+}
+.end-content h2 {
+    font-family: var(--font-title);
+    font-size: 3rem;
+    color: var(--dark-bg);
+    margin-bottom: 20px;
+}
+.end-content h3 {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+}
+.end-content #final-score {
+    color: var(--gold-darker);
+    font-weight: 700;
+}
+#medal-img {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+}
+.end-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+/* --- ANIMATIONS FEEDBACK --- */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Animation "bouncy" */
+@keyframes dropIn {
+    0% {
+        transform: translate(-50%, -150%) scale(0.3);
+        opacity: 0;
+    }
+    60% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1;
+    }
+    80% {
+        transform: translate(-50%, -50%) scale(0.95);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Notification Toast */
+#toast-notification {
+    visibility: hidden; 
+    opacity: 0;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--gold);
+    color: var(--dark-bg);
+    padding: 16px;
+    border-radius: 8px;
+    font-family: var(--font-title);
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    z-index: 100;
+    transition: all 0.5s ease;
+}
+
+#toast-notification.show {
+    visibility: visible;
+    opacity: 1;
+    bottom: 40px;
+}
+
+
+/* --- RESPONSIVE DESIGN --- */
+@media (max-width: 1024px) {
+    #game-area {
+        grid-template-columns: 1fr; 
+        min-height: 0;
+        padding: 15px;
+    }
+    #event-card {
+        max-height: 350px; 
+    }
+    #event-image {
+        height: 200px;
+    }
+    #timeline-container {
+        padding-bottom: 10px;
+    }
+    #game-screen {
+        overflow-y: auto; /* Active le scroll vertical si besoin */
+    }
+}
+
+@media (max-width: 768px) {
+    .home-header h1 {
+        font-size: 3rem;
+    }
+    .home-header h2 {
+        font-size: 1.3rem;
+    }
+    .home-nav {
+        flex-direction: column;
+        gap: 20px;
+    }
+    #hud {
+        padding: 10px 15px;
+        font-size: 1rem;
+    }
+    #back-to-menu-btn, #ingame-anecdotes-btn {
+        font-size: 0.8rem;
+        padding: 5px 8px;
+    }
+    #qcm-answers {
+        grid-template-columns: 1fr;
+    }
+    .end-content {
+        padding: 30px;
+        width: 90%;
+    }
+    .end-content h2 {
+        font-size: 2rem;
+    }
+}
+/* --- AJOUTS POUR MOBILE (TÉLÉPHONE VERTICAL) --- */
+@media (max-width: 768px) {
+    /* Force l'affichage en colonne */
+    #game-area {
+        flex-direction: column !important;
+        display: flex !important;
+    }
+
+    /* Réduit la taille de la carte pour laisser de la place */
+    #event-card {
+        max-height: 35vh; 
+        flex-shrink: 0;
+    }
+
+    /* Ajuste l'image */
+    #event-image {
+        height: 120px;
+    }
+
+    /* Agrandit la zone tactile de la frise */
+    #timeline-container {
+        height: 140px; /* Plus haut pour le doigt */
+        padding-top: 20px;
+    }
+
+    /* Positionne l'élément glissant en "FIXED" pour qu'il suive le doigt partout */
+    #draggable-event {
+        position: fixed; 
+        z-index: 9999;
+        touch-action: none; /* Empêche le scroll quand on le touche */
+    }
+}
+/* Ajout pour le menu avec deux boutons */
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.btn-secondary-menu {
+    background-color: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-size: 1rem;       /* Texte plus petit */
+    padding: 10px 20px;    /* Bouton moins large et moins haut */
+    margin-top: 5px;
+}
+
+.btn-secondary-menu:hover {
+    background-color: rgba(201, 183, 156, 0.2);
+    transform: translateY(-2px);
+}
